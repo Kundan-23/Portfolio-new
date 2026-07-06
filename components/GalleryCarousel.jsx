@@ -47,7 +47,22 @@ export default function GalleryCarousel({ media }) {
     setPage(([p]) => [p + diff, diff >= 0 ? 1 : -1]);
   }, [page, count]);
 
+  const getGoogleDriveEmbedUrl = (url) => {
+    if (!url) return null;
+    if (url.includes("/preview")) return url;
+    let fileId = "";
+    if (url.includes("id=")) {
+      const parts = url.split("id=");
+      fileId = parts[1]?.split("&")[0];
+    } else if (url.includes("/file/d/")) {
+      const parts = url.split("/file/d/");
+      fileId = parts[1]?.split("/")[0];
+    }
+    return fileId ? `https://drive.google.com/file/d/${fileId}/preview` : null;
+  };
+
   const isVideo = media[idx].type === "video";
+  const driveEmbedUrl = isVideo ? getGoogleDriveEmbedUrl(media[idx].url) : null;
 
   return (
     <>
@@ -79,11 +94,20 @@ export default function GalleryCarousel({ media }) {
               className="w-full flex items-center justify-center py-6 px-4 md:px-8"
             >
               {isVideo ? (
-                <video
-                  src={media[idx].url}
-                  autoPlay muted loop playsInline
-                  className="w-full max-h-[80vh] object-contain"
-                />
+                driveEmbedUrl ? (
+                  <iframe
+                    src={driveEmbedUrl}
+                    className="w-full aspect-video max-h-[80vh] max-w-4xl border-0"
+                    allow="autoplay; fullscreen"
+                    loading="lazy"
+                  />
+                ) : (
+                  <video
+                    src={media[idx].url}
+                    autoPlay muted loop playsInline
+                    className="w-full max-h-[80vh] object-contain"
+                  />
+                )
               ) : (
                 <img
                   src={media[idx].url}
