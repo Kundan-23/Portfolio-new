@@ -74,11 +74,11 @@ export const projects = [
     description: "A series of conceptual and promotional video generation experiments leveraging advanced AI video synthesis models combined with NLP workflows for script-to-visual automation.",
     techStack: ["STABLE DIFFUSION", "RUNWAY GEN-2", "PYTHON", "FFMPEG"],
     media: [
-      { type: "video", url: "/projects/ai videos/Concept by Swamiraj Studios.mp4" },
-      { type: "video", url: "/projects/ai videos/ai music video.mp4" },
-      { type: "video", url: "/projects/ai videos/konnark gudipadwa.mp4" },
-      { type: "video", url: "/projects/ai videos/konnark holi.mp4" },
-      { type: "video", url: "/projects/ai videos/konnark shivjyanti.mp4" },
+      { type: "video", url: "https://drive.google.com/uc?export=download&id=1xywoQi0_9eJudppeWle2nj5rFPTNybAL" },
+      { type: "video", url: "https://drive.google.com/uc?export=download&id=13uqk_qhKI8TWZ5tCXqQo8tSef6G91kOz" },
+      { type: "video", url: "https://drive.google.com/uc?export=download&id=1pJLjIpCusbinmGPVSRdN8yzV-aZVajtV" },
+      { type: "video", url: "https://drive.google.com/uc?export=download&id=1AfsUz8dEwP9Q5Ie9-9Bd-MXTjFM0fwl4" },
+      { type: "video", url: "https://drive.google.com/uc?export=download&id=1bqMTLtU8OS0TtkOnr_yCZxSqHOVxvzrU" },
     ]
   },
   {
