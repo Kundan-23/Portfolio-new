@@ -1,65 +1,91 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Sidebar from "@/components/Sidebar";
+import MobileNav from "@/components/MobileNav";
+import MainContent from "@/components/MainContent";
+import ProjectSection from "@/components/ProjectSection";
+import GalleryCarousel from "@/components/GalleryCarousel";
+import { projects } from "@/data/projects";
+
+/* Black curtain that wipes in then out between project changes */
+function PageCurtain({ trigger }) {
+  return (
+    <AnimatePresence>
+      {trigger && (
+        <motion.div
+          key="curtain"
+          className="fixed inset-0 z-[8000] bg-black pointer-events-none"
+          initial={{ scaleX: 0, originX: "right" }}
+          animate={{ scaleX: 1, originX: "right", transition: { duration: 0.35, ease: [0.76, 0, 0.24, 1] } }}
+          exit={{ scaleX: 0, originX: "left", transition: { duration: 0.35, ease: [0.76, 0, 0.24, 1] } }}
+        />
+      )}
+    </AnimatePresence>
+  );
+}
 
 export default function Home() {
+  const [activeProjectId, setActiveProjectId] = useState(projects[0].id);
+  const [displayedId, setDisplayedId] = useState(projects[0].id);
+  const [curtainVisible, setCurtainVisible] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const pendingId = useRef(null);
+
+  /* Cinematic curtain transition */
+  const handleProjectChange = (id) => {
+    if (id === activeProjectId) return;
+    pendingId.current = id;
+    setCurtainVisible(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    // Curtain in: 350ms → swap content → curtain out: 350ms
+    setTimeout(() => {
+      setDisplayedId(id);
+      setActiveProjectId(id);
+      setCurtainVisible(false);
+    }, 350);
+  };
+
+  const activeProject = projects.find((p) => p.id === displayedId);
+  const projectIndex = projects.findIndex((p) => p.id === displayedId) + 1;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen bg-white">
+      {/* Black curtain overlay */}
+      <PageCurtain trigger={curtainVisible} />
+
+      {/* Desktop sidebar */}
+      <Sidebar
+        projects={projects}
+        activeProject={activeProjectId}
+        setActiveProject={handleProjectChange}
+      />
+
+      {/* Mobile nav (top header + bottom tab bar) */}
+      <MobileNav
+        projects={projects}
+        activeProject={activeProjectId}
+        setActiveProject={handleProjectChange}
+        scrollProgress={scrollProgress}
+      />
+
+      {/* Scrollable main content */}
+      <MainContent onScrollProgress={setScrollProgress}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={displayedId}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <ProjectSection project={activeProject} projectIndex={projectIndex} />
+            <GalleryCarousel media={activeProject?.media} />
+          </motion.div>
+        </AnimatePresence>
+      </MainContent>
     </div>
   );
 }
