@@ -68,6 +68,20 @@ export const projects = [
     ].map(file => ({ type: "image", url: `/projects/GICL Sports/${file}` }))
   },
   {
+    id: "ai-visuals",
+    title: "AI Visuals - Generative Imagery & Concept Art",
+    slug: "ai visuals",
+    description: "A curated collection of AI-generated conceptual artwork, dynamic sports silhouettes, and complex visual prompts exploring form, lighting, and narrative composition.",
+    techStack: ["MIDJOURNEY", "STABLE DIFFUSION", "PROMPT ENGINEERING", "PHOTOSHOP"],
+    media: [
+      "Stadium Crowd Flashes.png",
+      "Volleyball Player Tunnel Silhouette.png",
+      "Volleyball Spike Silhouette.png",
+      "carving.png",
+      "warrior elephant.png",
+    ].map(file => ({ type: "image", url: `/projects/Ai visuals/${file}` }))
+  },
+  {
     id: "ai-videos",
     title: "AI & NLP - Generative Video Pipeline",
     slug: "ai videos",
